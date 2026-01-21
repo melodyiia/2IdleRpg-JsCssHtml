@@ -194,6 +194,21 @@
     <!-- 通知消息 -->
     <div id="notification" class="notification"></div>
 
+
+    <!-- 在 game.js 脚本前添加  在HTML末尾添加音乐控制按钮 -->
+    <div class="music-control">
+        <button id="bgm-toggle" class="music-btn">
+            <i class="fas fa-play"></i> 播放BGM
+        </button>
+        <input type="range" id="bgm-volume" min="0" max="100" value="50" title="音量">
+    </div>
+
+    <audio id="bgm" loop>
+        <!-- 这里可以添加本地音频文件，或者使用网络URL -->
+        <source src="\audio\monstervania_2.mp3" type="audio/mpeg">
+    </audio>
+
+
     <!-- 游戏脚本 -->
     <script src="game.js"></script>
 </body>

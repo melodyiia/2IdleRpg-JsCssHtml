@@ -698,4 +698,80 @@ h2 {
         width: 100%;
         max-width: 300px;
     }
+
+
+    /* 在CSS末尾添加简单样式 */
+    /* 音乐控制样式 */
+    .music-control {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        z-index: 1000;
+    }
+
+    .music-btn {
+        background: linear-gradient(to right, #4caf50, #2e7d32);
+        color: white;
+        border: none;
+        border-radius: 20px;
+        padding: 10px 20px;
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s;
+    }
+
+    .music-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    .music-btn.playing {
+        background: linear-gradient(to right, #f44336, #c62828);
+    }
+
+    .music-btn.playing i {
+        content: "\f04c";
+        /* 暂停图标 */
+    }
+
+    #bgm-volume {
+        width: 80px;
+        height: 8px;
+        -webkit-appearance: none;
+        background: linear-gradient(to right, #333, #4caf50);
+        border-radius: 4px;
+        outline: none;
+    }
+
+    #bgm-volume::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #4caf50;
+        cursor: pointer;
+        border: 2px solid white;
+        box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+    }
+
+    #bgm-volume::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #4caf50;
+        cursor: pointer;
+        border: 2px solid white;
+        box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+    }
+
+
+
+
 }

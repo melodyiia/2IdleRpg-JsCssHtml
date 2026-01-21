@@ -1100,3 +1100,214 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log("放置RPG战斗游戏已启动！");
     console.log("游戏调试: 在控制台中使用 'game' 对象访问游戏实例");
 });
+
+
+// ============================================
+// 简单BGM播放系统
+// ============================================
+// 在game.js文件末尾添加简单音乐控制代码
+// ============================================
+// 简单BGM播放系统
+// ============================================
+
+class SimpleBGM {
+    constructor() {
+        this.audio = document.getElementById('bgm');
+        this.toggleBtn = document.getElementById('bgm-toggle');
+        this.volumeSlider = document.getElementById('bgm-volume');
+
+        // 播放状态
+        this.isUserInteracted = false;
+        this.waitingForInteraction = false;
+
+        // 设置默认BGM
+        this.setupDefaultAudio();
+
+        // 绑定事件
+        this.bindEvents();
+
+        // 加载保存的音量设置
+        this.loadVolume();
+    }
+
+    setupDefaultAudio() {
+        // 创建一个简单的占位音频（如果没有本地文件）
+        if (!this.audio.src && this.audio.children.length === 0) {
+            // 使用一个公开可用的RPG风格BGM
+            const source = document.createElement('source');
+            source.src = 'https://assets.mixkit.co/music/preview/mixkit-epic-adventure-4-995.mp3';
+            source.type = 'audio/mpeg';
+            this.audio.appendChild(source);
+        }
+    }
+
+    bindEvents() {
+        // 切换播放/暂停
+        this.toggleBtn.addEventListener('click', () => {
+            this.handleToggleClick();
+        });
+
+        // 音量控制
+        this.volumeSlider.addEventListener('input', (e) => {
+            this.audio.volume = e.target.value / 100;
+            this.saveVolume();
+        });
+
+        // 音频播放状态变化
+        this.audio.addEventListener('play', () => {
+            this.updateButtonState(true);
+        });
+
+        this.audio.addEventListener('pause', () => {
+            this.updateButtonState(false);
+        });
+
+        // 监听页面点击（用于解锁音频自动播放）
+        document.addEventListener('click', () => {
+            if (!this.isUserInteracted) {
+                this.isUserInteracted = true;
+                console.log('用户已与页面交互，现在可以播放音频');
+            }
+        });
+    }
+
+    handleToggleClick() {
+        // 如果用户还没有与页面交互
+        if (!this.isUserInteracted) {
+            this.showInteractionAlert();
+            return;
+        }
+
+        // 正常切换播放状态
+        if (this.audio.paused) {
+            this.play();
+        } else {
+            this.pause();
+        }
+    }
+
+    play() {
+        this.audio.play().catch(e => {
+            console.log('播放失败，可能是浏览器策略限制:', e);
+            // 如果播放失败，可能是需要用户再次交互
+            this.isUserInteracted = false;
+            this.showInteractionAlert();
+        });
+    }
+
+    pause() {
+        this.audio.pause();
+    }
+
+    showInteractionAlert() {
+        // 显示提示信息
+        alert('请点击页面任意位置后再次点击播放按钮');
+
+        // 也可以使用自定义的提示框（更美观）
+        // this.showCustomAlert();
+    }
+
+    // 可选：自定义提示框（更美观）
+    showCustomAlert() {
+        // 创建自定义提示框
+        const alertBox = document.createElement('div');
+        alertBox.id = 'bgm-alert';
+        alertBox.innerHTML = `
+            <div class="alert-content">
+                <h3><i class="fas fa-info-circle"></i> 提示</h3>
+                <p>请先点击页面任意位置，然后再次点击播放按钮</p>
+                <button id="close-alert">确定</button>
+            </div>
+        `;
+
+        // 添加样式
+        alertBox.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        `;
+
+        const contentStyle = `
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #00ccff;
+            box-shadow: 0 0 30px rgba(0,204,255,0.3);
+            max-width: 400px;
+            text-align: center;
+        `;
+
+        alertBox.querySelector('.alert-content').style.cssText = contentStyle;
+        alertBox.querySelector('h3').style.cssText = 'color: #00ccff; margin-bottom: 20px;';
+        alertBox.querySelector('p').style.cssText = 'color: white; font-size: 16px; margin-bottom: 25px;';
+
+        const buttonStyle = `
+            background: linear-gradient(to right, #00cc66, #00994d);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        `;
+
+        const closeBtn = alertBox.querySelector('#close-alert');
+        closeBtn.style.cssText = buttonStyle;
+        closeBtn.addEventListener('mouseover', () => {
+            closeBtn.style.transform = 'translateY(-2px)';
+            closeBtn.style.boxShadow = '0 5px 15px rgba(0,204,102,0.4)';
+        });
+        closeBtn.addEventListener('mouseout', () => {
+            closeBtn.style.transform = 'translateY(0)';
+            closeBtn.style.boxShadow = 'none';
+        });
+
+        closeBtn.addEventListener('click', () => {
+            document.body.removeChild(alertBox);
+        });
+
+        document.body.appendChild(alertBox);
+    }
+
+    updateButtonState(isPlaying) {
+        if (isPlaying) {
+            this.toggleBtn.innerHTML = '<i class="fas fa-pause"></i> 暂停BGM';
+            this.toggleBtn.classList.add('playing');
+        } else {
+            this.toggleBtn.innerHTML = '<i class="fas fa-play"></i> 播放BGM';
+            this.toggleBtn.classList.remove('playing');
+        }
+    }
+
+    saveVolume() {
+        localStorage.setItem('bgm-volume', this.audio.volume * 100);
+    }
+
+    loadVolume() {
+        const savedVolume = localStorage.getItem('bgm-volume');
+        if (savedVolume) {
+            const volume = parseInt(savedVolume) / 100;
+            this.audio.volume = volume;
+            this.volumeSlider.value = savedVolume;
+        }
+    }
+}
+
+// 页面加载完成后初始化音乐
+document.addEventListener('DOMContentLoaded', () => {
+    window.bgmPlayer = new SimpleBGM();
+    console.log('BGM播放器已初始化');
+
+    // 添加一些调试信息
+    console.log('音频播放器状态:', window.bgmPlayer.audio);
+    console.log('音频是否可以播放:', window.bgmPlayer.audio.readyState);
+});
